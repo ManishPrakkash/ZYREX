@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Audio Engine — Sound ID</title>
+    <style>
+      :root {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #20332b;
+        background: #f3f5ef;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        padding: 48px 20px;
+        background:
+          radial-gradient(ellipse at 90% 0%, #dce9d9 0, transparent 38%),
+          #f3f5ef;
+      }
+
+      main {
+        width: min(100%, 720px);
+        margin: 0 auto;
+      }
+
+      .eyebrow {
+        margin: 0 0 10px;
+        color: #567262;
+        font-size: 0.78rem;
+        font-weight: 750;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.4rem, 8vw, 4rem);
+        font-weight: 500;
+        letter-spacing: -0.05em;
+      }
+
+      .intro {
+        max-width: 560px;
+        margin: 14px 0 30px;
+        color: #5b6b62;
+        line-height: 1.65;
+      }
+
+      .panel {
+        padding: clamp(20px, 5vw, 36px);
+        border: 1px solid #dfe5dc;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 16px 48px rgba(32, 51, 43, 0.08);
+      }
+
+      label {
+        display: block;
+        margin-bottom: 10px;
+        font-weight: 700;
+      }
+
+      input[type="file"] {
+        display: block;
+        width: 100%;
+        padding: 14px;
+        border: 1px dashed #9daf9f;
+        border-radius: 12px;
+        background: #f8faf6;
+        color: #40564a;
+      }
+
+      .hint {
+        margin: 10px 0 20px;
+        color: #6a796f;
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+
+      button {
+        min-height: 48px;
+        padding: 0 22px;
+        border: 0;
+        border-radius: 999px;
+        background: #315b43;
+        color: white;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      button:hover { background: #254a35; }
+      button:focus-visible, input:focus-visible {
+        outline: 3px solid #91b99d;
+        outline-offset: 3px;
+      }
+      button:disabled { cursor: wait; opacity: 0.65; }
+
+      #status {
+        min-height: 1.5em;
+        margin: 18px 0 0;
+        color: #52665a;
+        line-height: 1.5;
+      }
+
+      #status.error { color: #a0342b; }
+
+      #results {
+        margin-top: 24px;
+        padding-top: 22px;
+        border-top: 1px solid #e3e8e1;
+      }
+
+      #results h2 {
+        margin: 0 0 14px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 1.5rem;
+        font-weight: 500;
+      }
+
+      .notice {
+        margin: 0 0 16px;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #fff4d8;
+        color: #6c5112;
+        line-height: 1.5;
+      }
+
+      .prediction {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 14px 0;
+        border-bottom: 1px solid #edf0eb;
+      }
+
+      .prediction:last-child { border-bottom: 0; }
+      .species { font-weight: 700; }
+      .scientific { margin-top: 3px; color: #718076; font-size: 0.9rem; }
+      .confidence { flex: 0 0 auto; color: #315b43; font-weight: 750; }
+      .metadata { margin: 16px 0 0; color: #718076; font-size: 0.86rem; }
+
+      footer {
+        margin: 22px 4px 0;
+        color: #77847a;
+        font-size: 0.82rem;
+        line-height: 1.5;
+      }
+
+      @media (max-width: 480px) {
+        body { padding: 32px 16px; }
+        .prediction { gap: 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Audio Engine</p>
+      <h1>Listen closer.</h1>
+      <p class="intro">
+        Upload a recording to get ranked species suggestions. Video files are supported
+        when they contain an audio track; this tool analyzes sound, not video frames.
+      </p>
+
+      <section class="panel" aria-labelledby="upload-heading">
+        <h2 id="upload-heading" hidden>Upload a recording</h2>
+        <form id="uploadForm">
+          <label for="audioFile">Choose an audio or video file</label>
+          <input
+            id="audioFile"
+            name="file"
+            type="file"
+            accept="audio/*,video/mp4,video/webm,.wav,.mp3,.m4a,.aac,.mp4,.webm,.ogg,.oga,.opus,.flac"
+            required
+          >
+          <p class="hint">WAV, MP3, M4A, MP4, WebM, OGG, OPUS, or FLAC. Use a clear 5–15 second clip when possible.</p>
+          <button id="submitButton" type="submit">Identify sound</button>
+        </form>
+
+        <p id="status" role="status" aria-live="polite"></p>
+        <section id="results" aria-live="polite" hidden>
+          <h2>Suggestions</h2>
+          <div id="notices"></div>
+          <div id="predictions"></div>
+          <p id="metadata" class="metadata"></p>
+        </section>
+      </section>
+
+      <footer>
+        Treat results as suggestions, especially for non-bird species. Verify important
+        identifications with a reliable reference or expert.
+      </footer>
+    </main>
+
+    <script>
+      const form = document.querySelector("#uploadForm");
+      const fileInput = document.querySelector("#audioFile");
+      const submitButton = document.querySelector("#submitButton");
+      const status = document.querySelector("#status");
+      const results = document.querySelector("#results");
+      const notices = document.querySelector("#notices");
+      const predictions = document.querySelector("#predictions");
+      const metadata = document.querySelector("#metadata");
+
+      function showError(message) {
+        status.textContent = message;
+        status.className = "error";
+        results.hidden = true;
+      }
+
+      function renderResults(data) {
+        status.textContent = "Identification complete.";
+        status.className = "";
+        notices.replaceChildren();
+        predictions.replaceChildren();
+
+        if (data.low_confidence) {
+          const notice = document.createElement("p");
+          notice.className = "notice";
+          notice.textContent = "Low confidence: treat these suggestions as a weak guess.";
+          notices.append(notice);
+        }
+
+        if (data.non_animal_top_class) {
+          const notice = document.createElement("p");
+          notice.className = "notice";
+          notice.textContent = `The strongest match was a general sound: ${data.non_animal_top_class}. Species suggestions may be unreliable.`;
+          notices.append(notice);
+        }
+
+        for (const prediction of data.predictions) {
+          const row = document.createElement("div");
+          row.className = "prediction";
+
+          const names = document.createElement("div");
+          const commonName = document.createElement("div");
+          commonName.className = "species";
+          commonName.textContent = prediction.common_name || prediction.scientific_name;
+          names.append(commonName);
+
+          if (prediction.common_name) {
+            const scientificName = document.createElement("div");
+            scientificName.className = "scientific";
+            scientificName.textContent = prediction.scientific_name;
+            names.append(scientificName);
+          }
+
+          const confidence = document.createElement("div");
+          confidence.className = "confidence";
+          confidence.textContent = `${(prediction.confidence * 100).toFixed(1)}%`;
+          row.append(names, confidence);
+          predictions.append(row);
+        }
+
+        const clip = data.metadata;
+        metadata.textContent =
+          `${clip.duration_seconds.toFixed(1)} sec · ${clip.windows_processed} analysis window(s)`;
+        results.hidden = false;
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const file = fileInput.files[0];
+        if (!file) {
+          showError("Choose a file to identify.");
+          return;
+        }
+
+        const body = new FormData();
+        body.append("file", file);
+        submitButton.disabled = true;
+        status.className = "";
+        status.textContent = "Analyzing recording… this can take a little while.";
+        results.hidden = true;
+
+        try {
+          const response = await fetch("/v1/identify", { method: "POST", body });
+          let data;
+          try {
+            data = await response.json();
+          } catch {
+            throw new Error(`The server returned an unreadable response (${response.status}).`);
+          }
+          if (!response.ok) {
+            throw new Error(data.detail || data.error || `Request failed (${response.status}).`);
+          }
+          renderResults(data);
+        } catch (error) {
+          showError(error instanceof Error ? error.message : "The request failed unexpectedly.");
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
