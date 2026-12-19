@@ -43,6 +43,11 @@ def test_feedback_enabled_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _env_settings(monkeypatch, feedback_enabled="true").feedback_enabled is True
 
 
+def test_auto_download_model_from_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _env_settings(monkeypatch, auto_download_model="true").auto_download_model is True
+    assert _env_settings(monkeypatch, auto_download_model="false").auto_download_model is False
+
+
 def test_feedback_db_path_from_env(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     custom = tmp_path / "somewhere" / "feedback.sqlite3"
     settings = _env_settings(monkeypatch, feedback_db_path=str(custom))

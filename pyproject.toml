@@ -54,6 +54,13 @@ dev = [
     "mypy>=1.11",
     "types-PyYAML>=6.0",
 ]
+vercel = ["ffmpeg-binaries==1.1.0"]
+
+[tool.vercel]
+entrypoint = "vercel_app:app"
+
+[tool.vercel.scripts]
+build = "python -m pip install '.[vercel]' && python scripts/vercel_build.py"
 
 [project.scripts]
 wildecho-download-model = "audio_engine.cli:download_model_main"
@@ -69,7 +76,17 @@ packages = ["src/audio_engine"]
 "src/audio_engine/static/index.html" = "audio_engine/static/index.html"
 
 [tool.hatch.build.targets.sdist]
-include = ["src", "data", "tests", "scripts", "README.md", "LICENSE", "NOTICE"]
+include = [
+    "src",
+    "data",
+    "tests",
+    "scripts",
+    "vercel_app.py",
+    "vercel.json",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+]
 
 # ---------------------------------------------------------------------------
 # Lint / format

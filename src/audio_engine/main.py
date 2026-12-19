@@ -46,8 +46,16 @@ from .feedback import (
     SQLiteFeedbackStore,
     match_correction,
 )
-from .inference import WINDOW_STRIDE_SECONDS, ModelLoadError, get_load_error, get_model, load_model
+from .inference import (
+    WINDOW_STRIDE_SECONDS,
+    ModelLoadError,
+    get_load_error,
+    get_model,
+    load_model,
+    set_model,
+)
 from .logging_utils import configure_logging, get_request_id, new_request_id, set_request_id
+from .model_download import ModelDownloadError, download_model_file
 from .schemas import (
     AboutResponse,
     Attribution,
@@ -166,7 +174,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     _load_taxonomy_into_state(settings)
     await _init_feedback_store(settings)
     try:
+        if settings.auto_download_model and not settings.model_path.is_file():
+            await run_in_threadpool(download_model_file, settings.model_path)
         load_model(settings)
+    except ModelDownloadError as exc:
+        error = f"Model download failed: {exc}"
+        set_model(None, error)
+        logger.error("%s", error)
     except ModelLoadError as exc:
         logger.warning("starting without a model: %s", exc)
     yield

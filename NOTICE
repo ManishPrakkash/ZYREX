@@ -69,3 +69,12 @@ imposes no attribution requirement; credit is given here voluntarily.
 Contributor Covenant, version 2.1.
 Licensed under Creative Commons Attribution 4.0 International.
     https://www.contributor-covenant.org/version/2/1/code_of_conduct.html
+
+--------------------------------------------------------------------------------
+7. FFmpeg binaries (optional Vercel deployment)
+--------------------------------------------------------------------------------
+The optional `ffmpeg-binaries==1.1.0` deployment dependency includes FFmpeg
+6.0 and ffprobe binaries. The included binary license is GNU GPL version 3;
+see the dependency's bundled `ffmpeg/binaries/LICENSE`.
+    https://www.gnu.org/licenses/gpl-3.0.html
+    https://github.com/MatteoH2O1999/ffmpeg-binaries

@@ -72,6 +72,27 @@ filesystem does not preserve local data across restarts. Free services can spin
 down when idle, so the first request after inactivity may take longer. For
 identification, use a host with enough memory and persistent storage.
 
+## Deploy to Vercel Hobby (experimental)
+
+Vercel's Python runtime supports FastAPI. The repository includes an entrypoint
+and configuration for Vercel Hobby. Push this branch to GitHub, then in Vercel
+choose **Add New** > **Project**, import the repository, and deploy on the Hobby
+plan. The Vercel build installs the optional `vercel` dependency set, which
+provides FFmpeg and ffprobe binaries. Their GPLv3 notice is in [NOTICE](NOTICE).
+
+On a new function instance, the app downloads and verifies the roughly 390 MB
+model into temporary storage. The weights are not persisted between instances,
+so cold starts can be slow. Hobby functions have 2 GB RAM, while this app is
+expected to need about 1.2 GB for inference; successful model loading is not
+guaranteed. Check `/v1/health` and proceed only when `model_loaded` is `true`.
+
+Vercel Hobby limits request bodies to 4.5 MB; this deployment caps each uploaded
+file at 4 MiB to leave room for multipart overhead. Larger audio and video
+uploads will be rejected. Feedback storage is disabled because function
+filesystem writes are temporary. See Vercel's
+[function limits](https://vercel.com/docs/functions/limitations) and
+[Hobby plan](https://vercel.com/docs/plans/hobby) for current quotas and limits.
+
 The endpoint is public and does not provide authentication. Rate limiting is
 enabled, but review [SECURITY.md](SECURITY.md) before sharing the service
 publicly.

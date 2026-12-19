@@ -88,6 +88,13 @@ class Settings(BaseSettings):
         default_factory=default_model_path,
         description="Path to the Perch 2.0 ONNX file. Downloaded by scripts/download_model.py.",
     )
+    auto_download_model: bool = Field(
+        default=False,
+        description=(
+            "Download and verify the Perch 2.0 weights during startup when missing. "
+            "Useful for ephemeral serverless instances; keep disabled for ordinary local runs."
+        ),
+    )
     taxonomy_path: Path = Field(
         default_factory=default_taxonomy_path,
         description="Path to the index -> species CSV shipped in data/.",
