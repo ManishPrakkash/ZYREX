@@ -4,9 +4,9 @@
 # "New +" -> "Blueprint" and point it at the repo. Render reads this file and
 # provisions the web service.
 #
-# Experimental Free-tier attempt: download the model to ephemeral storage at
-# every start. Free instances lack a persistent disk and may not have enough RAM
-# to load or run Perch 2.0; this is not a reliable inference deployment.
+# Free preview only: Render's free service cannot run Perch 2.0 inference, and
+# has no persistent disk. The app serves its UI and health endpoints without the
+# model; identification returns 503 until deployed on a suitably sized host.
 
 services:
   - type: web
@@ -26,10 +26,8 @@ services:
       - key: WILDECHO_TAXONOMY_PATH
         value: /app/data/taxonomy.csv
       - key: WILDECHO_AUTO_DOWNLOAD_MODEL
-        value: "true"
-      - key: WILDECHO_FEEDBACK_ENABLED
         value: "false"
-      - key: WILDECHO_ONNX_MEMORY_ARENA
+      - key: WILDECHO_FEEDBACK_ENABLED
         value: "false"
       - key: WILDECHO_ONNX_INTRA_OP_THREADS
         value: "1"
