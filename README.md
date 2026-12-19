@@ -21,6 +21,7 @@ Supported audio formats include WAV, MP3, M4A, AAC, MP4/WebM with audio, OGG,
 OPUS and FLAC. Video frames are not analyzed. The server uses `ffmpeg` and
 `ffprobe` to decode uploads.
 
+
 ## Requirements
 
 - Python 3.11 or newer for a local Python install.
