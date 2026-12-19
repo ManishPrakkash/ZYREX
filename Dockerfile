@@ -31,11 +31,10 @@ RUN python -m venv /opt/venv \
 # ---------------------------------------------------------------------------
 FROM python:3.12-slim-bookworm AS runtime
 
-LABEL org.opencontainers.image.title="wildecho-api" \
-      org.opencontainers.image.description="Self-hostable species ID from audio, powered by Google's open Perch 2.0 model" \
+LABEL org.opencontainers.image.title="Audio Engine" \
+      org.opencontainers.image.description="Self-hosted animal sound identification powered by Google's open Perch 2.0 model" \
       org.opencontainers.image.source="https://github.com/arunrajiah/wildecho-api" \
-      org.opencontainers.image.licenses="MIT" \
-      org.opencontainers.image.authors="Arun Rajiah"
+      org.opencontainers.image.licenses="MIT"
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -82,4 +81,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
 # entrypoint.sh drops root privileges, optionally fetches the model weights (see
 # its comments), then hands off to whatever CMD says.
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["uvicorn", "wildecho_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "audio_engine.main:app", "--host", "0.0.0.0", "--port", "8000"]

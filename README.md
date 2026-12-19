@@ -7,8 +7,8 @@ without sending uploaded recordings to a third-party inference service.
 This project is adapted from the open-source
 [wildecho-api](https://github.com/arunrajiah/wildecho-api). Its original
 copyright and license notices, along with third-party attributions, remain in
-[LICENSE](LICENSE) and [NOTICE](NOTICE). The Python import package keeps the
-existing `wildecho_api` name for compatibility.
+[LICENSE](LICENSE) and [NOTICE](NOTICE). The service retains the upstream
+`WILDECHO_` environment-variable prefix for compatibility.
 
 ## What it can do
 
@@ -38,7 +38,7 @@ py -3.12 -m venv .venv
 python -m pip install -e ".[dev]"
 Copy-Item .env.example .env
 python scripts\download_model.py
-python -m uvicorn wildecho_api.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn audio_engine.main:app --host 127.0.0.1 --port 8000
 ```
 
 If you already have a `.env`, keep it and update only the settings you need.
@@ -56,6 +56,26 @@ docker compose up --build
 ```
 
 The model is mounted into the container and is not included in the Docker image.
+
+## Deploy to Render
+
+The repository includes a free-tier Render Blueprint in [`render.yaml`](render.yaml).
+Push the repository to a Git provider, then in the Render dashboard choose
+**New** > **Blueprint** and select the repository. This free preview does not
+require a persistent disk or download the model, so it can deploy without the
+paid resources needed for inference.
+
+The free service can serve `/ui`, `/docs`, and `/v1/health`, but it cannot run
+Perch 2.0: `/v1/health` reports `model_loaded: false` and `/v1/identify` returns
+503. Feedback is disabled, and Render's ephemeral filesystem does not preserve
+local data across restarts. Free services can also spin down when idle, so the
+first request after inactivity may take longer. To identify recordings, deploy
+on a host with enough memory for the model (about 1.2 GB for this app) and
+persistent storage.
+
+The endpoint is public and does not provide authentication. Rate limiting is
+enabled, but review [SECURITY.md](SECURITY.md) before sharing the service
+publicly.
 
 ## Try it
 

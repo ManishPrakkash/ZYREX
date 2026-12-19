@@ -56,17 +56,17 @@ dev = [
 ]
 
 [project.scripts]
-wildecho-download-model = "wildecho_api.cli:download_model_main"
+wildecho-download-model = "audio_engine.cli:download_model_main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/wildecho_api"]
+packages = ["src/audio_engine"]
 
 # data/taxonomy.csv is looked up relative to the repo root at runtime, and also
 # shipped inside the wheel so `pip install wildecho-api` works standalone.
 [tool.hatch.build.targets.wheel.force-include]
-"data/taxonomy.csv" = "wildecho_api/data/taxonomy.csv"
-"data/calibration.yaml" = "wildecho_api/data/calibration.yaml"
-"src/wildecho_api/static/index.html" = "wildecho_api/static/index.html"
+"data/taxonomy.csv" = "audio_engine/data/taxonomy.csv"
+"data/calibration.yaml" = "audio_engine/data/calibration.yaml"
+"src/audio_engine/static/index.html" = "audio_engine/static/index.html"
 
 [tool.hatch.build.targets.sdist]
 include = ["src", "data", "tests", "scripts", "README.md", "LICENSE", "NOTICE"]
@@ -133,4 +133,4 @@ asyncio_mode = "auto"
 markers = [
     "model: requires the real Perch ONNX weights in models/ (run with `pytest -m model`)",
 ]
-filterwarnings = ["error::DeprecationWarning:wildecho_api.*"]
+filterwarnings = ["error::DeprecationWarning:audio_engine.*"]
