@@ -59,19 +59,20 @@ The model is mounted into the container and is not included in the Docker image.
 
 ## Deploy to Render
 
-The repository includes a free-tier Render Blueprint in [`render.yaml`](render.yaml).
-Push the repository to a Git provider, then in the Render dashboard choose
-**New** > **Blueprint** and select the repository. This free preview does not
-require a persistent disk or download the model, so it can deploy without the
-paid resources needed for inference.
+The repository includes an experimental free-tier Render Blueprint in
+[`render.yaml`](render.yaml). Push the repository to a Git provider, then in
+the Render dashboard choose **New** > **Blueprint** and select the repository.
+The Blueprint attempts to download the roughly 390 MB model at every start and
+disables the ONNX memory arena to reduce memory pressure.
 
-The free service can serve `/ui`, `/docs`, and `/v1/health`, but it cannot run
-Perch 2.0: `/v1/health` reports `model_loaded: false` and `/v1/identify` returns
-503. Feedback is disabled, and Render's ephemeral filesystem does not preserve
-local data across restarts. Free services can also spin down when idle, so the
-first request after inactivity may take longer. To identify recordings, deploy
-on a host with enough memory for the model (about 1.2 GB for this app) and
-persistent storage.
+This is not a reliable inference deployment: Render Free has no persistent
+disk, so the model download is repeated after restarts and spin-downs, and its
+memory may be insufficient to load or run Perch 2.0 (about 1.2 GB is expected
+for this app). Check `/v1/health` after each deploy; only use `/v1/identify` if
+`model_loaded` is `true`. Otherwise it will return 503, or the service may fail
+to start if it runs out of memory. Feedback is disabled. Free services can spin
+down when idle, so startup may be slow. For reliable inference, use a host with
+enough memory and persistent storage.
 
 The endpoint is public and does not provide authentication. Rate limiting is
 enabled, but review [SECURITY.md](SECURITY.md) before sharing the service
