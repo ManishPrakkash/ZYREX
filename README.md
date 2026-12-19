@@ -79,7 +79,9 @@ Vercel's Python runtime supports FastAPI. The repository includes an entrypoint
 and configuration for Vercel Hobby. Push this branch to GitHub, then in Vercel
 choose **Add New** > **Project**, import the repository, and deploy on the Hobby
 plan. The Vercel build installs the optional `vercel` dependency set, which
-provides FFmpeg and ffprobe binaries. Their GPLv3 notice is in [NOTICE](NOTICE).
+provides FFmpeg and ffprobe binaries. The project is installed as a wheel so its
+taxonomy and UI assets are packaged with the app. Their GPLv3 notice is in
+[NOTICE](NOTICE).
 
 On a new function instance, the app downloads and verifies the roughly 390 MB
 model into temporary storage. The weights are not persisted between instances,

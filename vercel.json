@@ -1,10 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "fluid": true,
-  "functions": {
-    "vercel_app.py": {
-      "maxDuration": 300,
-      "includeFiles": "{src/audio_engine/**,data/**}"
-    }
-  }
+  "fluid": true
 }
