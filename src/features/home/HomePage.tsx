@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type RefObject, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   motion,
@@ -28,6 +28,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { EXPO_EASE, Reveal } from "@/components/ui/MotionPrimitives";
+import { FloatingDownloadPill } from "@/components/ui/FloatingDownloadPill";
 import { useQueueStore } from "@/store/queueStore";
 import { usePrefsStore } from "@/store/prefsStore";
 import clsx from "clsx";
@@ -119,10 +120,13 @@ const FAQ_ITEMS = [
   },
 ];
 
-function ParallaxBanner() {
-  const ref = useRef<HTMLDivElement | null>(null);
+function ParallaxBanner({
+  sectionRef,
+}: {
+  sectionRef: RefObject<HTMLElement>;
+}) {
   const { scrollYProgress } = useScroll({
-    target: ref,
+    target: sectionRef,
     offset: ["start end", "end start"],
   });
   const y = useTransform(scrollYProgress, [0, 1], ["-12%", "12%"]);
@@ -130,7 +134,7 @@ function ParallaxBanner() {
 
   return (
     <section
-      ref={ref}
+      ref={sectionRef}
       className="relative h-[420px] w-full overflow-hidden bg-[#0D1210] sm:h-[500px]"
     >
       <motion.img
@@ -179,6 +183,7 @@ export function HomePage() {
 
   // Hero scroll parallax
   const heroRef = useRef<HTMLElement | null>(null);
+  const downloadSectionRef = useRef<HTMLElement | null>(null);
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
@@ -288,11 +293,10 @@ export function HomePage() {
                   type="button"
                   onMouseEnter={() => setSceneIdx(idx)}
                   onClick={() => setSceneIdx(idx)}
-                  className={`group flex items-center gap-3 rounded-xl border p-2.5 text-left backdrop-blur-md transition-all ${
-                    active
-                      ? "border-[#24A17B] bg-white/[0.14]"
-                      : "border-white/15 bg-black/30 opacity-75 hover:opacity-100"
-                  }`}
+                  className={`group flex items-center gap-3 rounded-xl border p-2.5 text-left backdrop-blur-md transition-all ${active
+                    ? "border-[#24A17B] bg-white/[0.14]"
+                    : "border-white/15 bg-black/30 opacity-75 hover:opacity-100"
+                    }`}
                 >
                   <img
                     src={item.src}
@@ -436,7 +440,7 @@ export function HomePage() {
       </section>
 
       {/* 4. FULL-BLEED PARALLAX HABITAT BANNER */}
-      <ParallaxBanner />
+      <ParallaxBanner sectionRef={downloadSectionRef} />
 
       {/* 5. INTERACTIVE FILTERABLE SPECIES SPOTLIGHT GALLERY */}
       <section className="border-b border-[var(--hairline)] bg-[var(--surface)] px-5 py-20 sm:px-8 sm:py-24">
@@ -712,6 +716,8 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      <FloatingDownloadPill targetRef={downloadSectionRef} />
     </div>
   );
 }

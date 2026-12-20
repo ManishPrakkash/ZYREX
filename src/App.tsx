@@ -44,9 +44,9 @@ function EditorialFooter() {
         <div className="flex flex-wrap items-center justify-between gap-6 border-b border-white/12 pb-8">
           <div>
             <img
-              src="/images/zyrex-logo.png"
+              src="/images/zyrex-logo.jpg"
               alt="Zyrex AI Logo"
-              className="h-11 w-auto object-contain"
+              className="h-12 w-auto object-contain mix-blend-lighten"
             />
             <p className="mt-2 font-mono text-xs tracking-wider text-[#24A17B]">
               Open-Set Wildlife Biodiversity Intelligence
